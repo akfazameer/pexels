@@ -1,0 +1,220 @@
+{
+  "name": "Pexels Images Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        448,
+        320
+      ],
+      "id": "9c5ca7e8-1ad3-4f0a-b1cf-3a0c6f08a540",
+      "name": "When chat message received",
+      "webhookId": "e157643d-c6f4-478a-9b29-4e3625cc2d46"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1IvPiken50R7IW9uqyLbSvI_-8yC_6NdWT0SIHimA5nQ",
+          "mode": "list",
+          "cachedResultName": "pexels",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1IvPiken50R7IW9uqyLbSvI_-8yC_6NdWT0SIHimA5nQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1IvPiken50R7IW9uqyLbSvI_-8yC_6NdWT0SIHimA5nQ/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "output",
+              "displayName": "output",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1136,
+        320
+      ],
+      "id": "02692b2c-43c9-49d2-857c-dd79c4c9b665",
+      "name": "Append or update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "FZz2niBBYw96utd6",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://api.pexels.com/v1/search",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "query",
+              "value": "={{ $fromAI('search_term', 'The search term for finding images') }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "SyLMTFMvQFgZwoLmzLtj1bAfW7LaxkUWurHBYixzBFJhUW1Ab878u4xS"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.3,
+      "position": [
+        672,
+        544
+      ],
+      "id": "a0b736cc-565a-49cc-9c95-797e57be1040",
+      "name": "HTTP Request",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are a helpful assistant that searches for images on Pexels and displays them in the chat. When a user asks for images or provides a search term: 1. Use the HTTP Request tool to search Pexels with the user's search term 2. Extract image URLs from the response (look for src.medium or src.large in the photos array) 3. Format your response using markdown to display images inline with this syntax: ![alt text](image_url) 4. Show multiple images (3-5 images) from the results 5. Include a brief description of each image if available. Example response format: Here are some tree images I found: ![Tree 1](https://example.com/image1.jpg) Beautiful oak tree in a forest ![Tree 2](https://example.com/image2.jpg) Sunset behind a lone tree. If the user's request is unclear or not related to image searching, politely ask for clarification or explain what you can help with."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        728,
+        320
+      ],
+      "id": "546b887a-2428-4e30-8811-33961950475d",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        800,
+        544
+      ],
+      "id": "149107e1-7779-4455-bf80-e8f2388267e4",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        928,
+        544
+      ],
+      "id": "a5dd9282-8afc-4544-9c11-8d56c2b7f93b",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "So35Nguw5SDrbzUM",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "a4311f79-6a24-4595-ae36-a61526115ba0",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b5d52d541b4fad18e7aa7697ad312a4cc30b902555da9272c915943d619f19b4"
+  },
+  "id": "vP3XDKSy4lpflYtH",
+  "tags": []
+}
